@@ -1,0 +1,16 @@
+results ==> data-area['mainline']
+
+Search Assist AI ==> data-react-module-id['wikinlp'] > data-testid['duckassist-answer-content']
+
+AI Source ==> span> span:class['Vfx795Sid9w2hY240SOs'] > span > span[tabindex=0] > a.href
+
+Organic Resutls ==> li:data-layout['organic'] > article.id[r1-*n] > div.class['FTrf7TqAcfxxEQ_3nfUg'] > ul > li.id['sl-*n'] > a > h3 > p 
+
+NOTE:
+1. Main Organic Result Card only has: div.class['FTrf7TqAcfxxEQ_3nfUg'] > ul > li.id['sl-*n'] > a > h3 > p
+2. Rest has only: li:data-layout['organic'] > article.id[r1-*n]
+3. *n starts from 0
+
+
+
+

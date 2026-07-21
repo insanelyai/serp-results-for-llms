@@ -1,0 +1,28 @@
+{
+  "name": "version-2",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "server": "tsx src/server.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@types/node": "^26.1.1",
+    "@types/typescript": "^0.4.29",
+    "axios": "^1.18.1",
+    "express": "^5.2.1",
+    "geoip-lite": "^2.0.3",
+    "playwright": "^1.61.1",
+    "tsx": "^4.23.1",
+    "typescript": "^7.0.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/geoip-lite": "^1.4.4"
+  }
+}

@@ -1,0 +1,5 @@
+output.json
+serp.json
+.env
+.env.local
+node_modules
