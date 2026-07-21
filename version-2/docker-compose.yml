@@ -1,0 +1,34 @@
+services:
+  vpn:
+    image: qmcgaw/gluetun
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    env_file:
+      - .env.vpn
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  serp-automation:
+    build: .
+    depends_on:
+      vpn:
+        condition: service_healthy
+    # Shares the vpn container's network namespace so all outbound traffic
+    # (including Playwright's browser traffic) is forced through the tunnel.
+    # Ports/env for the VPN are declared on the vpn service instead, since
+    # this container has no network stack of its own.
+    network_mode: "service:vpn"
+    env_file:
+      - .env.local
+    shm_size: "1gb"
+    init: true
+    ipc: host
+    restart: unless-stopped
+
+# Each app container that needs its own VPN identity needs its own gluetun
+# sidecar (network namespaces can't be shared 3+ ways). To add another
+# VPN'd container, duplicate the `vpn`/`serp-automation` pair above with new
+# service names, a separate .env.vpn-like file, and a different host port.

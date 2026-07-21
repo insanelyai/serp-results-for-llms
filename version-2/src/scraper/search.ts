@@ -1,60 +1,45 @@
-import { randomInt } from "crypto";
-import { chromium, firefox } from "playwright";
-import { generateBrowserProfile } from "../browser/profile.js";
-import { clean, extractSERP, type DuckDuckGoSERP } from "./duckduckgo.js";
-
-export interface SearchOptions {
-  ip: string;
-  headless?: boolean;
-}
+import type { Page } from "playwright";
+import {
+  clean,
+  detectCaptcha,
+  extractSERP,
+  CaptchaDetectedError,
+  type DuckDuckGoSERP,
+} from "./duckduckgo.js";
 
 export async function runDuckDuckGoSearch(
+  page: Page,
   query: string,
-  { ip, headless = false }: SearchOptions,
 ): Promise<DuckDuckGoSERP> {
-  const seed = randomInt(0, 2 ** 31);
-  const profile = generateBrowserProfile(seed, ip);
+  await page.goto("https://duckduckgo.com");
 
-  const engine = profile.identity.browser === "firefox" ? firefox : chromium;
+  if (await detectCaptcha(page)) {
+    throw new CaptchaDetectedError(page.url());
+  }
 
-  const browser = await engine.launch({
-    headless,
-    slowMo: headless ? 0 : 50,
-  });
+  const searchInput = page.locator('input[name="q"]');
+
+  await searchInput.waitFor();
+  await searchInput.click();
+  await searchInput.pressSequentially(query, { delay: 80 });
+
+  await Promise.all([
+    page.waitForLoadState("domcontentloaded"),
+    searchInput.press("Enter"),
+  ]);
 
   try {
-    const context = await browser.newContext({
-      viewport: profile.viewport,
-      locale: profile.locale,
-      timezoneId: profile.timezoneId,
-      colorScheme: profile.context.colorScheme,
-      userAgent: profile.userAgent,
-      extraHTTPHeaders: profile.headers,
-    });
-
-    const page = await context.newPage();
-
-    await page.goto("https://duckduckgo.com");
-
-    const searchInput = page.locator('input[name="q"]');
-
-    await searchInput.waitFor();
-    await searchInput.click();
-    await searchInput.pressSequentially(query, { delay: 80 });
-
-    await Promise.all([
-      page.waitForLoadState("domcontentloaded"),
-      searchInput.press("Enter"),
-    ]);
-
     await page.waitForSelector("li[data-layout='organic']", {
       timeout: 15000,
     });
-
-    await page.waitForTimeout(1000);
-
-    return clean(await extractSERP(page));
-  } finally {
-    await browser.close();
+  } catch (error) {
+    if (await detectCaptcha(page)) {
+      throw new CaptchaDetectedError(page.url());
+    }
+    throw error;
   }
+
+  await page.waitForTimeout(1000);
+
+  return clean(await extractSERP(page));
 }

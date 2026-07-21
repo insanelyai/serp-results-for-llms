@@ -2,4 +2,5 @@ output.json
 serp.json
 .env
 .env.local
+.env.vpn
 node_modules

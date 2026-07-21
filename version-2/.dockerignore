@@ -1,0 +1,7 @@
+node_modules
+dist
+output.json
+serp.json
+.env
+.env.local
+.env.vpn

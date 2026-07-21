@@ -1,5 +1,42 @@
 import type { Page } from "playwright";
 
+export class CaptchaDetectedError extends Error {
+  constructor(public readonly url: string) {
+    super(`CAPTCHA detected at ${url}`);
+    this.name = "CaptchaDetectedError";
+  }
+}
+
+const CAPTCHA_SELECTORS = [
+  'iframe[src*="captcha" i]',
+  'iframe[title*="challenge" i]',
+  '[class*="captcha" i]',
+  '[id*="captcha" i]',
+  "#challenge-running",
+];
+
+const CAPTCHA_TEXT_MARKERS = [
+  "unusual traffic",
+  "verify you are human",
+  "are you a robot",
+  "complete the security check",
+];
+
+export async function detectCaptcha(page: Page): Promise<boolean> {
+  for (const selector of CAPTCHA_SELECTORS) {
+    if (await page.locator(selector).count()) return true;
+  }
+
+  const bodyText = (
+    await page
+      .locator("body")
+      .innerText({ timeout: 2000 })
+      .catch(() => "")
+  ).toLowerCase();
+
+  return CAPTCHA_TEXT_MARKERS.some((marker) => bodyText.includes(marker));
+}
+
 export interface AISource {
   title: string;
   url: string;
